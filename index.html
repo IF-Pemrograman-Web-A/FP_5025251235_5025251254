@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OnTrack - Timer Produktivitas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- State inputs: halaman, timer, kategori, periode, modal (dikendalikan murni dengan CSS) -->
+    <input class="st" type="radio" name="view" id="v-dash" checked />
+    <input class="st" type="radio" name="view" id="v-riw" />
+    <input class="st" type="radio" name="view" id="v-kat" />
+    <input class="st" type="radio" name="view" id="v-prof" />
+    <input class="st" type="radio" name="view" id="v-auth" />
+    <input class="st" type="radio" name="auth" id="a-login" checked />
+    <input class="st" type="radio" name="auth" id="a-reg" />
+    <input class="st" type="radio" name="timer" id="t-idle" checked />
+    <input class="st" type="radio" name="timer" id="t-run" />
+    <input class="st" type="radio" name="timer" id="t-desc" />
+    <input class="st" type="radio" name="kat" id="k1" checked />
+    <input class="st" type="radio" name="kat" id="k2" />
+    <input class="st" type="radio" name="kat" id="k3" />
+    <input class="st" type="radio" name="kat" id="k4" />
+    <input class="st" type="radio" name="per" id="p-day" checked />
+    <input class="st" type="radio" name="per" id="p-week" />
+    <input class="st" type="radio" name="per" id="p-month" />
+    <input class="st" type="radio" name="per" id="p-year" />
+    <input class="st" type="checkbox" id="m-manual" />
+    <input class="st" type="checkbox" id="m-edit" />
+    <input class="st" type="checkbox" id="m-hapus-s" />
+    <input class="st" type="checkbox" id="m-kat" />
+    <input class="st" type="checkbox" id="m-hapus-k" />
+
+    <div class="app">
+      <aside class="side">
+        <div class="logo">OnTrack</div>
+        <small>Menu</small>
+        <label class="nav" for="v-dash">Dashboard</label>
+        <label class="nav" for="v-riw">Riwayat sesi</label>
+        <label class="nav" for="v-kat">Kategori</label>
+        <label class="nav" for="v-prof">Profil</label>
+        <label class="nav out" for="v-auth">Logout</label>
+      </aside>
+
+      <main>
+        <!-- ================= DASHBOARD ================= -->
+        <section class="view v-dash">
+          <header class="head">
+            <div>
+              <h1>Halo, Pengguna</h1>
+              <p class="sub">Pilih kategori, tekan Start, dan waktumu tercatat otomatis.</p>
+            </div>
+            <span class="chip online">Online</span>
+          </header>
+
+          <div class="dgrid">
+            <div class="col">
+              <div class="card c-pink timer">
+                <div class="timer-top">
+                  <span class="lbl">Kategori aktif</span>
+                  <span class="cur">
+                    <b class="c1">Study</b>
+                    <b class="c2">Olahraga</b>
+                    <b class="c3">Proyek</b>
+                    <b class="c4">Istirahat</b>
+                  </span>
+                </div>
+                <div class="clock" aria-live="off"></div>
+                <div class="timer-act">
+                  <label class="btn btn-dark btn-start" for="t-run">Start</label>
+                  <label class="btn btn-stop" for="t-desc">Stop</label>
+                  <span class="state state-idle">Timer belum berjalan</span>
+                  <span class="state state-run">Sesi sedang berjalan</span>
+                </div>
+              </div>
+
+              <div class="card c-white">
+                <div class="card-head">
+                  <h2>Pilih kategori</h2>
+                  <label class="link" for="m-kat">Kategori baru</label>
+                </div>
+                <div class="tiles">
+                  <label class="tile" for="k1">
+                    <span style="--c: var(--yellow)"></span>
+                    Study
+                  </label>
+                  <label class="tile" for="k2">
+                    <span style="--c: var(--green)"></span>
+                    Olahraga
+                  </label>
+                  <label class="tile" for="k3">
+                    <span style="--c: var(--pink)"></span>
+                    Proyek
+                  </label>
+                  <label class="tile" for="k4">
+                    <span style="--c: var(--blue)"></span>
+                    Istirahat
+                  </label>
+                </div>
+              </div>
+
+              <div class="card c-sand">
+                <div class="card-head">
+                  <h2>Ringkasan waktu</h2>
+                  <div class="tabs">
+                    <label for="p-day">Harian</label>
+                    <label for="p-week">Mingguan</label>
+                    <label for="p-month">Bulanan</label>
+                    <label for="p-year">Tahunan</label>
+                  </div>
+                </div>
+
+                <div class="pn pn-day">
+                  <div class="sum">
+                    <div
+                      class="donut"
+                      style="
+                        background: conic-gradient(
+                          var(--yellow) 0 39%,
+                          var(--green) 39% 55%,
+                          var(--pink) 55% 87%,
+                          var(--blue) 87% 100%
+                        );
+                      "
+                    >
+                      <b>6j 20m</b>
+                    </div>
+                    <ul class="bars">
+                      <li style="--c: var(--yellow); --w: 39%">
+                        <span>Study</span>
+                        <i></i>
+                        <b>2j 30m</b>
+                      </li>
+                      <li style="--c: var(--green); --w: 16%">
+                        <span>Olahraga</span>
+                        <i></i>
+                        <b>1j</b>
+                      </li>
+                      <li style="--c: var(--pink); --w: 32%">
+                        <span>Proyek</span>
+                        <i></i>
+                        <b>2j</b>
+                      </li>
+                      <li style="--c: var(--blue); --w: 13%">
+                        <span>Istirahat</span>
+                        <i></i>
+                        <b>50m</b>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="pn pn-week">
+                  <div class="sum">
+                    <div
+                      class="donut"
+                      style="
+                        background: conic-gradient(
+                          var(--yellow) 0 38%,
+                          var(--green) 38% 51%,
+                          var(--pink) 51% 86%,
+                          var(--blue) 86% 100%
+                        );
+                      "
+                    >
+                      <b>31j 45m</b>
+                    </div>
+                    <ul class="bars">
+                      <li style="--c: var(--yellow); --w: 38%">
+                        <span>Study</span>
+                        <i></i>
+                        <b>12j 5m</b>
+                      </li>
+                      <li style="--c: var(--green); --w: 13%">
+                        <span>Olahraga</span>
+                        <i></i>
+                        <b>4j</b>
+                      </li>
+                      <li style="--c: var(--pink); --w: 35%">
+                        <span>Proyek</span>
+                        <i></i>
+                        <b>11j</b>
+                      </li>
+                      <li style="--c: var(--blue); --w: 14%">
+                        <span>Istirahat</span>
+                        <i></i>
+                        <b>4j 40m</b>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="pn pn-month">
+                  <div class="sum">
+                    <div
+                      class="donut"
+                      style="
+                        background: conic-gradient(
+                          var(--yellow) 0 41%,
+                          var(--green) 41% 53%,
+                          var(--pink) 53% 88%,
+                          var(--blue) 88% 100%
+                        );
+                      "
+                    >
+                      <b>128j</b>
+                    </div>
+                    <ul class="bars">
+                      <li style="--c: var(--yellow); --w: 41%">
+                        <span>Study</span>
+                        <i></i>
+                        <b>52j</b>
+                      </li>
+                      <li style="--c: var(--green); --w: 12%">
+                        <span>Olahraga</span>
+                        <i></i>
+                        <b>15j</b>
+                      </li>
+                      <li style="--c: var(--pink); --w: 35%">
+                        <span>Proyek</span>
+                        <i></i>
+                        <b>45j</b>
+                      </li>
+                      <li style="--c: var(--blue); --w: 12%">
+                        <span>Istirahat</span>
+                        <i></i>
+                        <b>16j</b>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="pn pn-year">
+                  <div class="sum">
+                    <div
+                      class="donut"
+                      style="
+                        background: conic-gradient(
+                          var(--yellow) 0 40%,
+                          var(--green) 40% 52%,
+                          var(--pink) 52% 87%,
+                          var(--blue) 87% 100%
+                        );
+                      "
+                    >
+                      <b>1.410j</b>
+                    </div>
+                    <ul class="bars">
+                      <li style="--c: var(--yellow); --w: 40%">
+                        <span>Study</span>
+                        <i></i>
+                        <b>564j</b>
+                      </li>
+                      <li style="--c: var(--green); --w: 12%">
+                        <span>Olahraga</span>
+                        <i></i>
+                        <b>170j</b>
+                      </li>
+                      <li style="--c: var(--pink); --w: 35%">
+                        <span>Proyek</span>
+                        <i></i>
+                        <b>494j</b>
+                      </li>
+                      <li style="--c: var(--blue); --w: 13%">
+                        <span>Istirahat</span>
+                        <i></i>
+                        <b>182j</b>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <aside class="col">
+              <div class="card c-sand">
+                <div class="card-head"><h2>Sesi hari ini</h2></div>
+                <ul class="timeline">
+                  <li style="--c: var(--yellow)">
+                    <b>Study</b>
+                    <small>belajar Matdis</small>
+                    <span>08:10 - 09:40</span>
+                  </li>
+                  <li style="--c: var(--pink)">
+                    <b>Proyek</b>
+                    <small>Final Project Pweb</small>
+                    <span>10:00 - 12:00</span>
+                  </li>
+                  <li style="--c: var(--green)">
+                    <b>Olahraga</b>
+                    <small>Tanpa deskripsi</small>
+                    <span>16:00 - 17:00</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="card c-blue">
+                <div class="card-head"><h2>Mode offline</h2></div>
+                <p class="note">
+                  Sesi yang dibuat tanpa koneksi disimpan di perangkat, lalu disinkronkan saat
+                  kembali online.
+                </p>
+                <ul class="queue">
+                  <li>
+                    Study, 45 menit
+                    <em>Menunggu sinkronisasi</em>
+                  </li>
+                  <li>
+                    Proyek, 1 jam 10 menit
+                    <em>Menunggu sinkronisasi</em>
+                  </li>
+                </ul>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ================= RIWAYAT ================= -->
+        <section class="view v-riw">
+          <header class="head">
+            <div>
+              <h1>Riwayat sesi</h1>
+              <p class="sub">Lihat, ubah, tambah, dan hapus sesi.</p>
+            </div>
+            <label class="btn btn-dark" for="m-manual">Tambah sesi manual</label>
+          </header>
+
+          <div class="card c-sand filter">
+            <div class="field">
+              <label>Kategori</label>
+              <select>
+                <option>Semua kategori</option>
+                <option>Study</option>
+                <option>Olahraga</option>
+                <option>Proyek</option>
+                <option>Istirahat</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Dari tanggal</label>
+              <input type="date" />
+            </div>
+            <div class="field">
+              <label>Sampai tanggal</label>
+              <input type="date" />
+            </div>
+            <button class="btn btn-dark" type="button">Terapkan filter</button>
+          </div>
+
+          <div class="card c-white">
+            <ul class="rows">
+              <li style="--c: var(--yellow)">
+                <i class="dot"></i>
+                <div>
+                  <b>Study</b>
+                  <small>belajar Matdis</small>
+                </div>
+                <span class="tm">Hari ini, 08:10 - 09:40</span>
+                <b class="dur">01:30:00</b>
+                <label class="act" for="m-edit">Ubah</label>
+                <label class="act del" for="m-hapus-s">Hapus</label>
+              </li>
+              <li style="--c: var(--pink)">
+                <i class="dot"></i>
+                <div>
+                  <b>Proyek</b>
+                  <small>Final Project Pweb</small>
+                </div>
+                <span class="tm">Hari ini, 10:00 - 12:00</span>
+                <b class="dur">02:00:00</b>
+                <label class="act" for="m-edit">Ubah</label>
+                <label class="act del" for="m-hapus-s">Hapus</label>
+              </li>
+              <li style="--c: var(--green)">
+                <i class="dot"></i>
+                <div>
+                  <b>Olahraga</b>
+                  <small>Tanpa deskripsi</small>
+                </div>
+                <span class="tm">Hari ini, 16:00 - 17:00</span>
+                <b class="dur">01:00:00</b>
+                <label class="act" for="m-edit">Ubah</label>
+                <label class="act del" for="m-hapus-s">Hapus</label>
+              </li>
+              <li style="--c: var(--blue)">
+                <i class="dot"></i>
+                <div>
+                  <b>Istirahat</b>
+                  <small>Tanpa deskripsi</small>
+                </div>
+                <span class="tm">Kemarin, 13:00 - 13:50</span>
+                <b class="dur">00:50:00</b>
+                <label class="act" for="m-edit">Ubah</label>
+                <label class="act del" for="m-hapus-s">Hapus</label>
+              </li>
+              <li style="--c: var(--yellow)">
+                <i class="dot"></i>
+                <div>
+                  <b>Study</b>
+                  <small>baca slide Jarkom</small>
+                </div>
+                <span class="tm">Kemarin, 19:30 - 21:00</span>
+                <b class="dur">01:30:00</b>
+                <label class="act" for="m-edit">Ubah</label>
+                <label class="act del" for="m-hapus-s">Hapus</label>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ================= KATEGORI ================= -->
+        <section class="view v-kat">
+          <header class="head">
+            <div>
+              <h1>Kategori</h1>
+              <p class="sub">Buat kategori sesuai kebutuhanmu, lengkap dengan warna.</p>
+            </div>
+            <label class="btn btn-dark" for="m-kat">Tambah kategori</label>
+          </header>
+          <div class="kgrid">
+            <div class="card" style="background: var(--yellow)">
+              <h2>Study</h2>
+              <p>Total 52j bulan ini</p>
+              <div class="kact">
+                <label for="m-kat">Ubah</label>
+                <label for="m-hapus-k">Hapus</label>
+              </div>
+            </div>
+            <div class="card" style="background: var(--green)">
+              <h2>Olahraga</h2>
+              <p>Total 15j bulan ini</p>
+              <div class="kact">
+                <label for="m-kat">Ubah</label>
+                <label for="m-hapus-k">Hapus</label>
+              </div>
+            </div>
+            <div class="card" style="background: var(--pink)">
+              <h2>Proyek</h2>
+              <p>Total 45j bulan ini</p>
+              <div class="kact">
+                <label for="m-kat">Ubah</label>
+                <label for="m-hapus-k">Hapus</label>
+              </div>
+            </div>
+            <div class="card" style="background: var(--blue)">
+              <h2>Istirahat</h2>
+              <p>Total 16j bulan ini</p>
+              <div class="kact">
+                <label for="m-kat">Ubah</label>
+                <label for="m-hapus-k">Hapus</label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= PROFIL ================= -->
+        <section class="view v-prof">
+          <header class="head">
+            <div>
+              <h1>Profil</h1>
+              <p class="sub">Data akun dan foto profilmu.</p>
+            </div>
+          </header>
+          <div class="pgrid">
+            <div class="card c-pink ava">
+              <div class="avatar">P</div>
+              <div class="field">
+                <label for="foto">Foto profil</label>
+                <input id="foto" type="file" accept="image/png,image/jpeg,image/webp" />
+              </div>
+              <p class="note">Format JPG, PNG, atau WEBP. Ukuran maksimal 2 MB.</p>
+            </div>
+            <div class="card c-white form">
+              <div class="field">
+                <label for="pn">Nama</label>
+                <input id="pn" type="text" value="Pengguna" />
+              </div>
+              <div class="field">
+                <label for="pe">Email</label>
+                <input id="pe" type="email" value="pengguna@email.com" />
+              </div>
+              <div class="field">
+                <label for="pp">Password baru</label>
+                <input id="pp" type="password" placeholder="Kosongkan jika tidak diubah" />
+              </div>
+              <button class="btn btn-dark" type="button">Simpan perubahan</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ================= AUTH ================= -->
+    <section class="auth">
+      <div class="card c-white auth-box">
+        <div class="logo dark">OnTrack</div>
+        <div class="tabs">
+          <label for="a-login">Login</label>
+          <label for="a-reg">Registrasi</label>
+        </div>
+        <div class="af af-login">
+          <div class="field">
+            <label for="le">Email</label>
+            <input id="le" type="email" placeholder="nama@email.com" />
+          </div>
+          <div class="field">
+            <label for="lp">Password</label>
+            <input id="lp" type="password" />
+          </div>
+          <label class="btn btn-dark full" for="v-dash">Masuk</label>
+        </div>
+        <div class="af af-reg">
+          <div class="field">
+            <label for="rn">Nama</label>
+            <input id="rn" type="text" />
+          </div>
+          <div class="field">
+            <label for="re">Email</label>
+            <input id="re" type="email" />
+          </div>
+          <div class="field">
+            <label for="rp">Password</label>
+            <input id="rp" type="password" />
+          </div>
+          <label class="btn btn-dark full" for="v-dash">Daftar</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MODAL ================= -->
+    <div class="modal m-desc">
+      <div class="card c-white mbox">
+        <h2>Sesi selesai</h2>
+        <p class="note">Durasi sudah tercatat otomatis. Tambahkan deskripsi jika perlu.</p>
+        <div class="field">
+          <label for="dd">Deskripsi (opsional)</label>
+          <textarea id="dd" rows="3" placeholder="Contoh: belajar Matdis"></textarea>
+        </div>
+        <div class="mact">
+          <label class="btn btn-ghost" for="t-idle">Lewati</label>
+          <label class="btn btn-dark" for="t-idle">Simpan sesi</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal m-manual">
+      <div class="card c-white mbox">
+        <h2>Tambah sesi manual</h2>
+        <div class="field">
+          <label>Kategori</label>
+          <select>
+            <option>Study</option>
+            <option>Olahraga</option>
+            <option>Proyek</option>
+            <option>Istirahat</option>
+          </select>
+        </div>
+        <div class="two">
+          <div class="field">
+            <label>Tanggal</label>
+            <input type="date" />
+          </div>
+          <div class="field">
+            <label>Mulai</label>
+            <input type="time" />
+          </div>
+          <div class="field">
+            <label>Selesai</label>
+            <input type="time" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Deskripsi (opsional)</label>
+          <textarea rows="2"></textarea>
+        </div>
+        <div class="mact">
+          <label class="btn btn-ghost" for="m-manual">Batal</label>
+          <label class="btn btn-dark" for="m-manual">Simpan sesi</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal m-edit">
+      <div class="card c-white mbox">
+        <h2>Ubah sesi</h2>
+        <div class="field">
+          <label>Kategori</label>
+          <select>
+            <option>Study</option>
+            <option>Olahraga</option>
+            <option>Proyek</option>
+            <option>Istirahat</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Deskripsi</label>
+          <textarea rows="3">belajar Matdis</textarea>
+        </div>
+        <div class="mact">
+          <label class="btn btn-ghost" for="m-edit">Batal</label>
+          <label class="btn btn-dark" for="m-edit">Simpan perubahan</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal m-hapus-s">
+      <div class="card c-white mbox">
+        <h2>Hapus sesi ini?</h2>
+        <p class="note">Sesi akan dihapus dari riwayat dan ringkasan waktu.</p>
+        <div class="mact">
+          <label class="btn btn-ghost" for="m-hapus-s">Batal</label>
+          <label class="btn btn-stop show" for="m-hapus-s">Hapus sesi</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal m-kat">
+      <div class="card c-white mbox">
+        <h2>Kategori</h2>
+        <div class="field">
+          <label>Nama kategori</label>
+          <input type="text" placeholder="Contoh: Membaca" />
+        </div>
+        <div class="field">
+          <label>Warna</label>
+          <div class="swatches">
+            <label>
+              <input type="radio" name="warna" checked />
+              <span style="--c: var(--yellow)"></span>
+            </label>
+            <label>
+              <input type="radio" name="warna" />
+              <span style="--c: var(--green)"></span>
+            </label>
+            <label>
+              <input type="radio" name="warna" />
+              <span style="--c: var(--pink)"></span>
+            </label>
+            <label>
+              <input type="radio" name="warna" />
+              <span style="--c: var(--blue)"></span>
+            </label>
+            <label>
+              <input type="radio" name="warna" />
+              <span style="--c: #f0a070"></span>
+            </label>
+            <label>
+              <input type="radio" name="warna" />
+              <span style="--c: #b9a0e0"></span>
+            </label>
+          </div>
+        </div>
+        <div class="mact">
+          <label class="btn btn-ghost" for="m-kat">Batal</label>
+          <label class="btn btn-dark" for="m-kat">Simpan kategori</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal m-hapus-k">
+      <div class="card c-white mbox">
+        <h2>Hapus kategori ini?</h2>
+        <p class="note">Kategori akan dihapus. Sesi lama tetap tersimpan di riwayat.</p>
+        <div class="mact">
+          <label class="btn btn-ghost" for="m-hapus-k">Batal</label>
+          <label class="btn btn-stop show" for="m-hapus-k">Hapus kategori</label>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
