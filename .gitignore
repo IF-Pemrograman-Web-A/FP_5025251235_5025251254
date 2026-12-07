@@ -1,0 +1,17 @@
+# Secrets
+.env
+backend/.env
+
+# Uploads (keep folder only)
+backend/uploads/avatars/*
+!backend/uploads/avatars/.gitkeep
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
