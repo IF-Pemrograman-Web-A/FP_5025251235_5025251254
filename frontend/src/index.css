@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+/* Token desain dari mockup OnTrack, dijadikan tema Tailwind:
+   bg-cream, bg-sand, bg-paper, text-ink, bg-sun, bg-rose, bg-moss, bg-sky, bg-alert, text-muted */
+@theme {
+  --font-sans: "Outfit", system-ui, sans-serif;
+  --color-cream: #f6efe0;
+  --color-sand: #ece4d2;
+  --color-paper: #fffdf6;
+  --color-ink: #161616;
+  --color-sun: #f6d94c;
+  --color-rose: #f3b3d1;
+  --color-moss: #a3b46d;
+  --color-sky: #aebcf2;
+  --color-alert: #bd2b20;
+  --color-muted: #615a4c;
+  --color-line: #d9d0bb;
+}
+
+@layer base {
+  html {
+    font-size: 15px;
+  }
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+    line-height: 1.5;
+  }
+  h1 {
+    @apply text-[30px] leading-[1.15] font-semibold tracking-[-0.02em];
+  }
+  h2 {
+    @apply text-[17px] font-semibold;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  /* Fokus pada elemen gelap harus tetap terlihat */
+  .on-dark:focus-visible {
+    outline-color: #fff;
+  }
+}
+
+@layer components {
+  /* Kartu */
+  .card {
+    @apply relative overflow-hidden rounded-[22px] p-[22px];
+  }
+  .card-white {
+    @apply border-[1.5px] border-ink bg-paper;
+  }
+
+  /* Tombol */
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-[11px] font-semibold transition-transform active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-dark {
+    @apply bg-ink text-white;
+  }
+  .btn-ghost {
+    @apply border-[1.5px] border-ink bg-transparent text-ink;
+  }
+  .btn-danger {
+    @apply bg-alert text-white;
+  }
+  .btn-sm {
+    @apply px-[14px] py-[6px] text-sm font-medium;
+  }
+  .btn-outline-danger {
+    @apply border-[1.5px] border-alert bg-transparent text-alert hover:bg-alert hover:text-white;
+  }
+
+  /* Form */
+  .field {
+    @apply mb-[14px] grid gap-[6px];
+  }
+  .field > label,
+  .label {
+    @apply text-sm font-medium;
+  }
+  .input {
+    @apply w-full rounded-[14px] border-[1.5px] border-ink bg-paper px-[14px] py-[10px] text-ink;
+    font: inherit;
+  }
+  .input[aria-invalid="true"] {
+    @apply border-alert;
+  }
+  .field-error {
+    @apply text-sm text-alert;
+  }
+
+  /* Tab pill */
+  .tabs {
+    @apply flex gap-1 rounded-full bg-cream p-1;
+  }
+  .tab {
+    @apply cursor-pointer rounded-full px-[14px] py-[6px] text-sm font-medium;
+  }
+  .tab[aria-selected="true"],
+  .tab[aria-pressed="true"] {
+    @apply bg-ink text-white;
+  }
+
+  /* Navigasi sidebar */
+  .nav {
+    @apply flex w-full cursor-pointer items-center gap-[10px] rounded-xl px-3 py-[10px] text-left text-[#c4c4c4] transition-colors hover:bg-[#232323] hover:text-white;
+  }
+  .nav::before {
+    content: "";
+    @apply size-[9px] rounded-full border-2 border-current;
+  }
+  .nav[aria-current="page"] {
+    @apply bg-[#2b2b2b] text-white;
+  }
+  .nav[aria-current="page"]::before {
+    @apply border-rose bg-rose;
+  }
+
+  /* Teks di dalam kartu berwarna: selalu gelap agar kontras terjaga */
+  .note {
+    @apply text-sm text-muted;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pop {
+    animation: pop 0.18s ease-out;
+  }
+  @keyframes pop {
+    from {
+      transform: translateY(8px);
+      opacity: 0;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+}
+
+/* Dipakai oleh donut ringkasan */
+.donut-hole::before {
+  content: "";
+  position: absolute;
+  inset: 26px;
+  border-radius: 9999px;
+  background: var(--color-sand);
+}
+
