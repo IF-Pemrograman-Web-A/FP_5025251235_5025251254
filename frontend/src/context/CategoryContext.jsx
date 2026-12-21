@@ -1,12 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { api } from "../lib/api.js";
 import { useToast } from "./ToastContext.jsx";
+import { useOffline } from "./OfflineContext.jsx";
 
 const CategoryContext = createContext(null);
 
 /** Daftar kategori dipakai di dashboard, riwayat, dan halaman kategori. */
 export function CategoryProvider({ children }) {
   const toast = useToast();
+  const { dataVersion } = useOffline();
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -21,9 +23,10 @@ export function CategoryProvider({ children }) {
     }
   }, [toast]);
 
+  // Muat ulang juga setelah sinkronisasi offline selesai (total per kategori berubah).
   useEffect(() => {
     reload();
-  }, [reload]);
+  }, [reload, dataVersion]);
 
   const value = useMemo(() => ({ categories, loading, reload }), [categories, loading, reload]);
   return <CategoryContext.Provider value={value}>{children}</CategoryContext.Provider>;

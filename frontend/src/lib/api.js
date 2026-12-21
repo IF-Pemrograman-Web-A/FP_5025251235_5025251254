@@ -1,4 +1,11 @@
 // Klien REST API. Semua panggilan ke backend PHP lewat sini.
+//
+// Offline: respons GET yang berhasil disalin ke IndexedDB. Jika jaringan gagal,
+// salinan terakhir dikembalikan supaya halaman tetap terbuka. Perubahan data
+// (POST/PUT/DELETE) tidak pernah dipalsukan: gagal dengan ApiError status 0, dan
+// pemanggil yang mendukung offline (timer, tambah sesi) memakai outbox sendiri.
+import { cache } from "./idb.js";
+
 const BASE = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
 const TOKEN_KEY = "ontrack_token";
 
@@ -39,7 +46,10 @@ export function setUnauthorizedHandler(fn) {
   onUnauthorized = fn;
 }
 
-async function request(method, path, { body, query, form } = {}) {
+/** Waktu tunggu GET sebelum dianggap offline dan memakai salinan tersimpan. */
+const GET_TIMEOUT_MS = 8000;
+
+function buildUrl(path, query) {
   let url = BASE + path;
   if (query) {
     const qs = new URLSearchParams(
@@ -47,6 +57,16 @@ async function request(method, path, { body, query, form } = {}) {
     ).toString();
     if (qs) url += "?" + qs;
   }
+  return url;
+}
+
+/** Simpan data sebagai "respons GET terakhir" untuk path ini (mis. setelah login atau stop offline). */
+export function primeCache(path, data, query) {
+  return cache.put(buildUrl(path, query), data);
+}
+
+async function request(method, path, { body, query, form, fresh } = {}) {
+  const url = buildUrl(path, query);
 
   const headers = {};
   const token = tokenStore.get();
@@ -62,9 +82,22 @@ async function request(method, path, { body, query, form } = {}) {
 
   let res;
   try {
-    res = await fetch(url, { method, headers, body: payload });
+    const signal =
+      method === "GET" && typeof AbortSignal !== "undefined" && AbortSignal.timeout
+        ? AbortSignal.timeout(GET_TIMEOUT_MS)
+        : undefined;
+    res = await fetch(url, { method, headers, body: payload, signal });
   } catch {
-    throw new ApiError(0, "Tidak dapat terhubung ke server. Periksa koneksi internetmu.");
+    if (method === "GET" && !fresh) {
+      const saved = await cache.get(url);
+      if (saved) return saved.data;
+    }
+    throw new ApiError(
+      0,
+      method === "GET"
+        ? "Kamu sedang offline dan data ini belum tersimpan di perangkat."
+        : "Tidak dapat terhubung ke server. Fitur ini membutuhkan koneksi internet.",
+    );
   }
 
   if (res.status === 204) return null;
@@ -80,11 +113,13 @@ async function request(method, path, { body, query, form } = {}) {
     if (res.status === 401 && token && !path.startsWith("/auth/login")) onUnauthorized();
     throw new ApiError(res.status, data?.error?.message || "Terjadi kesalahan pada server.", data?.error?.fields || {});
   }
+  if (method === "GET" && data !== null) cache.put(url, data);
   return data;
 }
 
 export const api = {
-  get: (path, query) => request("GET", path, { query }),
+  /** opsi.fresh = true: jangan pakai salinan offline (dipakai proses sinkronisasi). */
+  get: (path, query, opsi) => request("GET", path, { query, fresh: opsi?.fresh }),
   post: (path, body) => request("POST", path, { body }),
   put: (path, body) => request("PUT", path, { body }),
   del: (path, query) => request("DELETE", path, { query }),

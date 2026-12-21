@@ -1,27 +1,14 @@
-import { useEffect, useState } from "react";
+import { useOffline } from "../context/OfflineContext.jsx";
 
-/** Penanda status koneksi perangkat (navigator.onLine). */
+/** Penanda status koneksi perangkat. */
 export default function OnlineChip() {
-  const [online, setOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
-
-  useEffect(() => {
-    const up = () => setOnline(true);
-    const down = () => setOnline(false);
-    window.addEventListener("online", up);
-    window.addEventListener("offline", down);
-    return () => {
-      window.removeEventListener("online", up);
-      window.removeEventListener("offline", down);
-    };
-  }, []);
+  const { online, pendingCount } = useOffline();
 
   return (
     <span className="inline-flex items-center rounded-full border-[1.5px] border-ink px-3.5 py-1.5 text-[13px] font-medium" role="status">
-      <span
-        aria-hidden="true"
-        className={`mr-2 inline-block size-2 rounded-full ${online ? "bg-moss" : "bg-alert"}`}
-      />
+      <span aria-hidden="true" className={`mr-2 inline-block size-2 rounded-full ${online ? "bg-moss" : "bg-alert"}`} />
       {online ? "Online" : "Offline"}
+      {pendingCount > 0 && <span className="ml-1.5 text-muted">· {pendingCount} menunggu</span>}
     </span>
   );
 }

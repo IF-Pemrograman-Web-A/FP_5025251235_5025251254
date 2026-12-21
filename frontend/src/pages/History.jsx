@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { api } from "../lib/api.js";
-import { formatClock, formatHM, relativeDay } from "../lib/format.js";
+import { formatClock, formatHM, relativeDay, toYMD } from "../lib/format.js";
 import { useCategories } from "../context/CategoryContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
+import { useOffline } from "../context/OfflineContext.jsx";
 import Field from "../components/Field.jsx";
 import SessionFormModal from "../components/SessionFormModal.jsx";
 import ConfirmDialog from "../components/ConfirmDialog.jsx";
@@ -13,6 +14,7 @@ const PER_PAGE = 10;
 export default function History() {
   const toast = useToast();
   const { categories, reload: reloadCategories } = useCategories();
+  const { pending, discard, dataVersion } = useOffline();
 
   const [draft, setDraft] = useState(EMPTY_FILTER);
   const [applied, setApplied] = useState(EMPTY_FILTER);
@@ -25,6 +27,7 @@ export default function History() {
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
+  const [discarding, setDiscarding] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -38,7 +41,7 @@ export default function History() {
     return () => {
       cancelled = true;
     };
-  }, [applied, page, refreshKey]);
+  }, [applied, page, refreshKey, dataVersion]);
 
   const refresh = () => setRefreshKey((k) => k + 1);
 
@@ -73,7 +76,32 @@ export default function History() {
     }
   }
 
-  const rows = result?.data ?? [];
+  // Sesi yang dibuat offline dan belum sampai ke server: tampil di paling atas halaman 1.
+  const pendingRows = useMemo(() => {
+    if (page !== 1) return [];
+    return pending
+      .filter((p) => !applied.category_id || String(p.payload.category_id) === String(applied.category_id))
+      .filter((p) => {
+        const day = toYMD(new Date(p.payload.started_at));
+        return (!applied.from || day >= applied.from) && (!applied.to || day <= applied.to);
+      })
+      .map((p) => ({
+        id: `p-${p.uuid}`,
+        pendingUuid: p.uuid,
+        error: p.error,
+        category_name: p.label.category_name,
+        category_color: p.label.category_color,
+        description: p.payload.description,
+        started_at: p.payload.started_at,
+        ended_at: p.payload.ended_at,
+        duration_seconds: Math.max(0, Math.round((Date.parse(p.payload.ended_at) - Date.parse(p.payload.started_at)) / 1000)),
+      }))
+      .reverse();
+  }, [pending, applied, page]);
+
+  // Sesi server yang sudah dihentikan secara offline tidak perlu tampil dua kali.
+  const replacedIds = new Set(pending.filter((p) => p.serverId).map((p) => p.serverId));
+  const rows = [...pendingRows, ...(result?.data ?? []).filter((s) => !replacedIds.has(s.id))];
   const meta = result?.meta;
   const set = (key) => (e) => setDraft((d) => ({ ...d, [key]: e.target.value }));
 
@@ -123,11 +151,11 @@ export default function History() {
       </form>
 
       <section className="card card-white" aria-label="Daftar sesi" aria-busy={loading}>
-        {error ? (
+        {error && rows.length === 0 ? (
           <p role="alert" className="font-medium text-alert">
             {error}
           </p>
-        ) : !result ? (
+        ) : !result && !error && rows.length === 0 ? (
           <p role="status" className="note">
             Memuat riwayat…
           </p>
@@ -148,6 +176,13 @@ export default function History() {
                 <div className="grid">
                   <b>{s.category_name}</b>
                   <small className="text-muted">{s.description || "Tanpa deskripsi"}</small>
+                  {s.pendingUuid && (
+                    <small
+                      className={`mt-1 w-fit rounded-full px-2.5 py-0.5 text-xs font-medium ${s.error ? "bg-alert text-white" : "bg-sun"}`}
+                    >
+                      {s.error ? `Ditolak server: ${s.error}` : "Menunggu sinkron"}
+                    </small>
+                  )}
                 </div>
                 <span className="text-sm text-muted max-[1100px]:col-start-2 max-[1100px]:row-start-2">
                   {relativeDay(s.started_at)}, {formatHM(s.started_at)}
@@ -157,22 +192,35 @@ export default function History() {
                   {s.duration_seconds == null ? "—" : formatClock(s.duration_seconds)}
                 </b>
                 <div className="flex gap-2 max-[1100px]:col-span-2 max-[1100px]:col-start-2 max-[1100px]:row-start-3">
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-sm hover:bg-ink hover:text-white"
-                    onClick={() => setEditing(s)}
-                    aria-label={`Ubah sesi ${s.category_name} ${relativeDay(s.started_at)}`}
-                  >
-                    Ubah
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-outline-danger btn-sm"
-                    onClick={() => setDeleting(s)}
-                    aria-label={`Hapus sesi ${s.category_name} ${relativeDay(s.started_at)}`}
-                  >
-                    Hapus
-                  </button>
+                  {s.pendingUuid ? (
+                    <button
+                      type="button"
+                      className="btn btn-outline-danger btn-sm"
+                      onClick={() => setDiscarding(s)}
+                      aria-label={`Buang sesi ${s.category_name} yang belum tersinkron`}
+                    >
+                      Buang
+                    </button>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm hover:bg-ink hover:text-white"
+                        onClick={() => setEditing(s)}
+                        aria-label={`Ubah sesi ${s.category_name} ${relativeDay(s.started_at)}`}
+                      >
+                        Ubah
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-outline-danger btn-sm"
+                        onClick={() => setDeleting(s)}
+                        aria-label={`Hapus sesi ${s.category_name} ${relativeDay(s.started_at)}`}
+                      >
+                        Hapus
+                      </button>
+                    </>
+                  )}
                 </div>
               </li>
             ))}
@@ -229,6 +277,19 @@ export default function History() {
           confirmLabel="Hapus sesi"
           onConfirm={removeSession}
           onClose={() => setDeleting(null)}
+        />
+      )}
+      {discarding && (
+        <ConfirmDialog
+          title="Buang sesi ini?"
+          note="Sesi ini belum tersimpan di server. Jika dibuang, datanya hilang."
+          confirmLabel="Buang sesi"
+          onConfirm={async () => {
+            await discard(discarding.pendingUuid);
+            toast.success("Sesi dibuang.");
+            setDiscarding(null);
+          }}
+          onClose={() => setDiscarding(null)}
         />
       )}
     </>

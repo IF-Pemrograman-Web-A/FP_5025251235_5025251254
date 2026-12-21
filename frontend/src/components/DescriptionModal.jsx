@@ -4,10 +4,12 @@ import Field from "./Field.jsx";
 import { api } from "../lib/api.js";
 import { formatClock } from "../lib/format.js";
 import { useToast } from "../context/ToastContext.jsx";
+import { useOffline } from "../context/OfflineContext.jsx";
 
 /** Muncul setiap kali sesi dihentikan. Sesi sudah tersimpan; deskripsi bersifat opsional. */
 export default function DescriptionModal({ session, onClose, onSaved }) {
   const toast = useToast();
+  const { release } = useOffline();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -22,8 +24,14 @@ export default function DescriptionModal({ session, onClose, onSaved }) {
     setBusy(true);
     setError("");
     try {
-      await api.put(`/sessions/${session.id}`, { description });
-      toast.success("Sesi disimpan.");
+      if (session.pendingUuid) {
+        // Sesi dibuat offline: deskripsi ikut dikirim bersama sesinya saat sinkronisasi.
+        await release(session.pendingUuid, { payload: { ...session.pendingPayload, description } });
+        toast.success("Sesi disimpan di perangkat dan akan disinkronkan.");
+      } else {
+        await api.put(`/sessions/${session.id}`, { description });
+        toast.success("Sesi disimpan.");
+      }
       onSaved();
     } catch (err) {
       setError(err.fields?.description || err.message);
@@ -35,7 +43,7 @@ export default function DescriptionModal({ session, onClose, onSaved }) {
     <Modal
       title="Sesi selesai"
       onClose={onClose}
-      labelledNote={`${session.category_name} · ${formatClock(session.duration_seconds ?? 0)}. Durasi sudah tercatat otomatis. Tambahkan deskripsi jika perlu.`}
+      labelledNote={`${session.category_name} · ${formatClock(session.duration_seconds ?? 0)}. ${session.pendingUuid ? "Tersimpan di perangkat (offline). " : ""}Durasi sudah tercatat otomatis. Tambahkan deskripsi jika perlu.`}
     >
       <form onSubmit={save} noValidate>
         <Field label="Deskripsi (opsional)" error={error}>

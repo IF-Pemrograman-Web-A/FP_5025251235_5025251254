@@ -6,6 +6,7 @@ import Dashboard from "./pages/Dashboard.jsx";
 import History from "./pages/History.jsx";
 import Categories from "./pages/Categories.jsx";
 import Profile from "./pages/Profile.jsx";
+import OfflineBanner from "./components/OfflineBanner.jsx";
 
 const VIEWS = [
   { id: "dashboard", label: "Dashboard", Component: Dashboard },
@@ -94,6 +95,7 @@ export default function App() {
           </aside>
 
           <main id="konten" ref={mainRef} tabIndex={-1} className="min-w-0 py-2 pr-2 outline-none max-[820px]:px-1 max-[820px]:pt-1 max-[820px]:pb-2">
+            <OfflineBanner />
             <Page key={current.id} />
           </main>
         </div>

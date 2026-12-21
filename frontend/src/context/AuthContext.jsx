@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { api, setUnauthorizedHandler, tokenStore } from "../lib/api.js";
+import { api, primeCache, setUnauthorizedHandler, tokenStore } from "../lib/api.js";
+import { clearUserData } from "../lib/idb.js";
 
 const AuthContext = createContext(null);
 
@@ -10,7 +11,15 @@ export function AuthProvider({ children }) {
   const logout = useCallback(() => {
     tokenStore.clear();
     setUser(null);
+    // Hapus salinan data akun ini dari perangkat. Antrean sesi yang belum
+    // tersinkron tetap disimpan dan baru dikirim saat akun yang sama masuk lagi.
+    clearUserData();
   }, []);
+
+  // Simpan profil terakhir agar aplikasi tetap bisa dibuka (refresh) saat offline.
+  useEffect(() => {
+    if (user) primeCache("/auth/me", { user });
+  }, [user]);
 
   // Token kedaluwarsa/tidak valid -> otomatis keluar.
   useEffect(() => {

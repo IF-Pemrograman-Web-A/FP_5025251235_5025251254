@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../lib/api.js";
 import { addDays, addMonths, formatDate, formatShort, toYMD } from "../lib/format.js";
+import { useOffline } from "../context/OfflineContext.jsx";
 
 const PERIODS = [
   { id: "day", label: "Harian" },
@@ -21,6 +22,7 @@ function donutBackground(items, total) {
 }
 
 export default function SummaryCard({ refreshKey }) {
+  const { pendingCount, dataVersion } = useOffline();
   const [period, setPeriod] = useState("day");
   const [anchor, setAnchor] = useState(() => new Date());
   const [data, setData] = useState(null);
@@ -39,7 +41,7 @@ export default function SummaryCard({ refreshKey }) {
     return () => {
       cancelled = true;
     };
-  }, [period, anchor, refreshKey]);
+  }, [period, anchor, refreshKey, dataVersion]);
 
   const changePeriod = (id) => {
     setPeriod(id);
@@ -146,6 +148,11 @@ export default function SummaryCard({ refreshKey }) {
             </ul>
           )}
         </div>
+      )}
+      {pendingCount > 0 && (
+        <p className="note mt-3" role="status">
+          {pendingCount} sesi yang dibuat offline belum termasuk dalam ringkasan sampai tersinkronkan.
+        </p>
       )}
     </section>
   );

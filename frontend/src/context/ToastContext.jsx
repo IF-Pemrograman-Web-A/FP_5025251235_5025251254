@@ -29,7 +29,7 @@ export function ToastProvider({ children }) {
           <div
             key={t.id}
             role={t.type === "error" ? "alert" : "status"}
-            className={`pop pointer-events-auto max-w-md rounded-2xl border-[1.5px] border-ink px-4 py-3 text-sm font-medium shadow-lg ${
+            className={`pop pointer-events-auto max-w-md rounded-2xl border-[1.5px] border-ink px-5 py-3.5 text-base font-medium shadow-lg ${
               t.type === "error" ? "bg-alert text-white" : t.type === "success" ? "bg-moss text-ink" : "bg-paper text-ink"
             }`}
           >
