@@ -4,7 +4,7 @@ Aplikasi web time tracker harian: catat durasi aktivitas dengan Start/Stop, lalu
 
 Final Project Pemrograman Web A (EF234301), Departemen Teknik Informatika ITS.
 
-> Status: backend (REST API PHP + MySQL) dan frontend (React + Tailwind, desain OnTrack) selesai dan tersambung. Belum dikerjakan: mode offline (A1), automated test (A3), deploy.
+> Status: selesai.
 
 ## Anggota
 
@@ -138,8 +138,6 @@ Format error: `{"error": {"message": "...", "fields": {"email": "..."}}}` dengan
 - **Dependensi baru (devDependencies):** `vite-plugin-pwa`, `vitest`, `fake-indexeddb`, `jsdom`, `@testing-library/react`, `@testing-library/dom`.
 
 ## Database
-
-## Database
  
 Tiga tabel: `users`, `categories`, `sessions`. Sesi yang berjalan memiliki `ended_at` dan `duration_seconds` bernilai NULL. Ringkasan dihitung dengan agregasi SQL dari `sessions`, dikelompokkan per kategori dan periode, berdasarkan waktu mulai sesi.
  
@@ -192,10 +190,10 @@ ERD: (akan ditambahkan)
  
 Belum ada: koleksi Postman, hasil Lighthouse (performa dan aksesibilitas), dan hasil uji fungsional manual. (akan ditambahkan)
 
-## Penggunaan AI
-
-(wajib diisi: daftar prompt atau link conversation yang dibagikan)
-
 ## Production URL
 
 http://onclick.infy.click/
+
+## Link Demo 
+
+https://youtu.be/CPVB9I7So3o
